@@ -1,0 +1,70 @@
+import { connectDB } from '../utils/db'
+import { Recipe } from '../models/Recipe.model'
+
+export default defineEventHandler(async (event) => {
+  try {
+    // 连接数据库
+    await connectDB()
+
+    // 读取请求体
+    const body = await readBody(event)
+
+    // 验证必填字段
+    const { title, description, ingredients, instructions, cookingTime, category } = body
+
+    if (!title || !description || !ingredients || !instructions || !cookingTime || !category) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: '缺少必填字段：标题、描述、配料、步骤、烹饪时间、分类都是必填项'
+      })
+    }
+
+    // 验证配料是否为数组且不为空
+    if (!Array.isArray(ingredients) || ingredients.length === 0) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: '配料必须是数组且至少包含一项'
+      })
+    }
+
+    // TODO: 在实现认证后，从 session 中获取真实用户信息
+    // 目前使用临时作者名
+    const author = body.author || '匿名用户'
+
+    // 创建新菜谱
+    const newRecipe = await Recipe.create({
+      title,
+      description,
+      ingredients,
+      instructions,
+      cookingTime,
+      servings: body.servings || 1,
+      difficulty: body.difficulty || '中等',
+      category,
+      author,
+      imageUrl: body.imageUrl || '',
+      tags: body.tags || []
+    })
+
+    return {
+      success: true,
+      message: '菜谱创建成功',
+      data: newRecipe
+    }
+  } catch (error: any) {
+    console.error('创建菜谱失败:', error)
+    
+    // 处理 Mongoose 验证错误
+    if (error.name === 'ValidationError') {
+      throw createError({
+        statusCode: 400,
+        statusMessage: `数据验证失败: ${Object.values(error.errors).map((e: any) => e.message).join(', ')}`
+      })
+    }
+
+    throw createError({
+      statusCode: error.statusCode || 500,
+      statusMessage: error.statusMessage || '创建菜谱时发生错误'
+    })
+  }
+})
