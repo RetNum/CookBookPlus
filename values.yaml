@@ -1,0 +1,53 @@
+gitlabUrl: https://coursework.cs.duke.edu
+rbac:
+  create: true
+runnerToken: "glrt-DrzIqe7CbnlURIq4J5ovN286MQpwOjF2d2UKdDozCnU6NXE5FA.01.1e1a15uvz"
+runners:
+  config: |
+    [[runners]]
+      environment = ["FF_USE_ADVANCED_POD_SPEC_CONFIGURATION=true"]
+
+      [runners.kubernetes]
+        namespace = "gitlab-ci"
+        service_account = "gitlab-ci-kubernetes-executor"        
+        allowed_pull_policies = ["always", "if-not-present", "never"] # Add "always" here
+        
+        # NOTE: if you are on a Windows machine with an ARM CPU or a Mac with Apple Silicon, uncomment the following line
+        
+        # helper_image = "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-latest"
+
+        [runners.kubernetes.pod_annotations]
+          "container.apparmor.security.beta.kubernetes.io/build" = "unconfined"
+
+        [runners.kubernetes.pod_security_context]
+          run_as_non_root = true
+          run_as_user = 1000
+          run_as_group = 1000
+          fs_group = 1000
+
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "gitlab-ci-kubernetes-executor-werf-cache"
+          mount_path = "/home/build/.werf"
+
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "gitlab-ci-kubernetes-executor-builds-cache"
+          mount_path = "/builds"
+
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "gitlab-ci-kubernetes-executor-helper-home"
+          mount_path = "/home/helper"
+
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "gitlab-ci-kubernetes-executor-buildah-cache"
+          mount_path = "/home/build/.local/share/containers"
+
+        [[runners.kubernetes.pod_spec]]
+          name = "fix helper HOME"
+          patch = '''
+            containers:
+            - name: helper
+              env:
+              - name: HOME
+                value: /home/helper
+          '''
+          patch_type = "strategic"
