@@ -2,32 +2,32 @@
   <div class="recipes-container">
     <!-- 页面标题和操作栏 -->
     <header class="page-header">
-      <h1>菜谱大全</h1>
+      <h1>Recipe Collection</h1>
       <NuxtLink to="/recipes/create" class="btn-create">
         <span class="icon">+</span>
-        创建新菜谱
+        Create New Recipe
       </NuxtLink>
     </header>
 
     <!-- 加载状态 -->
     <div v-if="pending" class="loading">
       <div class="spinner"></div>
-      <p>正在加载菜谱...</p>
+      <p>Loading recipes...</p>
     </div>
 
     <!-- 错误状态 -->
     <div v-else-if="error" class="error-message">
-      <p>❌ 加载失败: {{ error.message }}</p>
-      <button @click="refresh()" class="btn-retry">重试</button>
+      <p>❌ Loading failed: {{ error.message }}</p>
+      <button @click="refresh()" class="btn-retry">Retry</button>
     </div>
 
     <!-- 空状态 -->
     <div v-else-if="!recipes || recipes.length === 0" class="empty-state">
       <div class="empty-icon">🍳</div>
-      <h2>还没有菜谱</h2>
-      <p>快来创建第一个菜谱吧！</p>
+      <h2>No Recipes Yet</h2>
+      <p>Create your first recipe now!</p>
       <NuxtLink to="/recipes/create" class="btn-primary">
-        创建菜谱
+        Create Recipe
       </NuxtLink>
     </div>
 
@@ -63,11 +63,11 @@
             <div class="card-meta">
               <div class="meta-item">
                 <span class="icon">⏱️</span>
-                <span>{{ recipe.cookingTime || 'N/A' }} 分钟</span>
+                <span>{{ recipe.cookingTime || 'N/A' }} min</span>
               </div>
               <div class="meta-item">
                 <span class="icon">👥</span>
-                <span>{{ recipe.servings || 'N/A' }} 人份</span>
+                <span>{{ recipe.servings || 'N/A' }} servings</span>
               </div>
             </div>
 
@@ -91,7 +91,7 @@
 
     <!-- 分页或加载更多 (可选功能) -->
     <div v-if="recipes && recipes.length > 0" class="pagination">
-      <p class="results-count">共 {{ recipes.length }} 个菜谱</p>
+      <p class="results-count">Total {{ recipes.length }} recipes</p>
     </div>
   </div>
 </template>
@@ -115,9 +115,9 @@ interface Recipe {
 
 // 设置页面元数据
 useHead({
-  title: '菜谱大全 - 首页',
+  title: 'Recipe Collection - Home',
   meta: [
-    { name: 'description', content: '浏览和发现各种美味菜谱' }
+    { name: 'description', content: 'Browse and discover delicious recipes' }
   ]
 })
 
@@ -126,11 +126,21 @@ useHead({
 // 关键配置：
 // 1. key: 缓存键，避免重复请求
 // 2. 使用相对路径 /api/recipes，Nuxt 会自动处理
-const { data: recipes, pending, error, refresh } = await useFetch<Recipe[]>('/api/recipes', {
+const { data: apiResponse, pending, error, refresh } = await useFetch<{
+  success: boolean
+  data: Recipe[]
+  pagination: any
+}>('/api/recipes', {
   key: 'recipes-list',  // 添加唯一的缓存键
   // 可以添加查询参数，例如分页、排序等
   // query: { page: 1, limit: 10, sort: 'createdAt' }
 })
+
+// 从 API 响应中提取菜谱数据
+const recipes = computed(() => apiResponse.value?.data || [])
+
+console.log('📊 API 响应:', apiResponse.value)
+console.log('📋 菜谱数据:', recipes.value)
 
 // 工具函数：截断文本
 const truncateText = (text: string, maxLength: number): string => {
@@ -142,9 +152,9 @@ const truncateText = (text: string, maxLength: number): string => {
 // 工具函数：获取难度文本
 const getDifficultyText = (difficulty: string): string => {
   const difficultyMap: Record<string, string> = {
-    'easy': '简单',
-    'medium': '中等',
-    'hard': '困难'
+    'easy': 'Easy',
+    'medium': 'Medium',
+    'hard': 'Hard'
   }
   return difficultyMap[difficulty] || difficulty
 }

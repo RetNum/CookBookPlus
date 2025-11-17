@@ -4,71 +4,26 @@
  * 队员B负责的后端API
  */
 
+import { Recipe } from '../../models/Recipe.model'
+import { connectDB } from '../../utils/db'
+
 export default defineEventHandler(async (event) => {
   try {
-    // TODO: 连接 MongoDB 并查询所有菜谱
-    // 当前返回模拟数据，等待 MongoDB 配置完成后替换
+    console.log('🔍 开始获取菜谱列表...')
     
-    // 可以从查询参数中获取分页、排序等信息
+    // 1. 连接 MongoDB
+    await connectDB()
+    console.log('✅ 数据库连接成功')
+    
+    // 2. 从查询参数中获取分页、排序等信息
     const query = getQuery(event)
     const page = Number(query.page) || 1
     const limit = Number(query.limit) || 10
     const sort = query.sort as string || 'createdAt'
 
-    // 模拟数据 - 实际项目中这里应该查询 MongoDB
-    const mockRecipes = [
-      {
-        _id: '1',
-        title: '宫保鸡丁',
-        description: '经典川菜，麻辣鲜香，鸡肉鲜嫩，花生酥脆，是一道老少皆宜的家常菜。',
-        image: 'https://images.unsplash.com/photo-1603073203506-c7c4e4b14c1c?w=500',
-        cookingTime: 30,
-        servings: 4,
-        difficulty: 'medium',
-        tags: ['川菜', '家常菜', '下饭菜'],
-        ingredients: ['鸡胸肉 300g', '花生米 100g', '干辣椒 10个'],
-        instructions: ['鸡肉切丁，腌制15分钟', '热锅爆炒'],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        _id: '2',
-        title: '番茄炒蛋',
-        description: '最简单的家常菜，酸甜可口，营养丰富，10分钟就能上桌。',
-        image: 'https://images.unsplash.com/photo-1604908177453-7462950a6a3f?w=500',
-        cookingTime: 10,
-        servings: 2,
-        difficulty: 'easy',
-        tags: ['家常菜', '快手菜', '素菜'],
-        ingredients: ['番茄 2个', '鸡蛋 3个', '葱花 适量'],
-        instructions: ['鸡蛋打散炒熟', '番茄切块翻炒'],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      },
-      {
-        _id: '3',
-        title: '红烧肉',
-        description: '肥而不腻，软糯香甜，色泽红亮，是传统的中式名菜。',
-        image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=500',
-        cookingTime: 90,
-        servings: 6,
-        difficulty: 'hard',
-        tags: ['硬菜', '宴客菜', '肉菜'],
-        ingredients: ['五花肉 500g', '冰糖 50g', '料酒 适量'],
-        instructions: ['五花肉焯水', '慢炖1小时'],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
-    ]
+    console.log(`📊 查询参数: page=${page}, limit=${limit}, sort=${sort}`)
 
-    // 模拟数据库查询
-    // 实际代码示例：
-    /*
-    import { Recipe } from '~/server/models/recipe.model'
-    import { connectDB } from '~/server/utils/db'
-    
-    await connectDB()
-    
+    // 3. 查询数据库
     const recipes = await Recipe.find()
       .sort({ [sort]: -1 })
       .skip((page - 1) * limit)
@@ -77,9 +32,19 @@ export default defineEventHandler(async (event) => {
     
     const total = await Recipe.countDocuments()
     
+    console.log(`✅ 查询成功，共找到 ${total} 个菜谱，本页 ${recipes.length} 个`)
+    
+    // 4. 转换字段格式以匹配前端期望
+    const formattedRecipes = recipes.map((recipe: any) => ({
+      ...recipe,
+      image: recipe.imageUrl || recipe.image, // 支持两种字段名
+      difficulty: mapDifficulty(recipe.difficulty) // 转换难度值
+    }))
+    
+    // 5. 返回数据
     return {
       success: true,
-      data: recipes,
+      data: formattedRecipes,
       pagination: {
         page,
         limit,
@@ -87,22 +52,9 @@ export default defineEventHandler(async (event) => {
         totalPages: Math.ceil(total / limit)
       }
     }
-    */
-
-    // 返回模拟数据
-    return {
-      success: true,
-      data: mockRecipes,
-      pagination: {
-        page,
-        limit,
-        total: mockRecipes.length,
-        totalPages: 1
-      }
-    }
 
   } catch (error) {
-    console.error('Error fetching recipes:', error)
+    console.error('❌ 获取菜谱列表失败:', error)
     
     // 返回错误响应
     throw createError({
@@ -112,3 +64,13 @@ export default defineEventHandler(async (event) => {
     })
   }
 })
+
+// 难度值映射：中文 → 英文
+function mapDifficulty(difficulty: string): string {
+  const map: Record<string, string> = {
+    '简单': 'easy',
+    '中等': 'medium',
+    '困难': 'hard'
+  }
+  return map[difficulty] || difficulty
+}

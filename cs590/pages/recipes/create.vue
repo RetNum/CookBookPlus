@@ -283,13 +283,32 @@ const onSubmit = async () => {
       tags
     }
 
+    console.log('📤 正在提交菜谱数据:', payload)
+
     const { data, error } = await useFetch('/api/recipes', {
       method: 'POST',
       body: payload
     })
 
+    console.log('📥 API 响应:', { data: data.value, error: error.value })
+
     if (error.value) {
-      throw new Error(error.value.statusMessage || '创建失败')
+      console.error('❌ API 错误:', error.value)
+      throw new Error(error.value.statusMessage || error.value.message || '创建失败')
+    }
+
+    // 检查返回的数据结构
+    if (!data.value) {
+      throw new Error('服务器没有返回数据')
+    }
+
+    if (!data.value.success) {
+      throw new Error(data.value.message || '创建失败')
+    }
+
+    if (!data.value.data || !data.value.data._id) {
+      console.error('❌ 返回数据缺少 _id:', data.value)
+      throw new Error('创建成功但无法获取菜谱ID')
     }
 
     toast.add({
@@ -299,14 +318,17 @@ const onSubmit = async () => {
       icon: 'i-heroicons-check-circle'
     })
 
-    // 跳转到详情页
-    if (data.value?.data?._id) {
-      router.push(`/recipes/${data.value.data._id}`)
-    } else {
-      router.push('/')
-    }
+    // 确保有 _id 才跳转到详情页
+    const recipeId = data.value.data._id
+    console.log('✅ 创建成功，跳转到详情页:', `/recipes/${recipeId}`)
+    
+    // 使用 setTimeout 确保 toast 显示
+    setTimeout(() => {
+      router.push(`/recipes/${recipeId}`)
+    }, 500)
+    
   } catch (err: any) {
-    console.error('创建菜谱失败:', err)
+    console.error('❌ 创建菜谱失败:', err)
     toast.add({
       title: '创建失败',
       description: err.message || '请检查表单并重试',
