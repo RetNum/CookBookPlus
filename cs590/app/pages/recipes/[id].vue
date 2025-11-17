@@ -1,127 +1,128 @@
 <template>
-  <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-4xl mx-auto">
+  <div class="recipe-detail-container">
+    <div class="recipe-detail-content">
       <!-- 加载状态 -->
-      <div v-if="pending" class="flex justify-center items-center min-h-[400px]">
-        <UIcon name="i-heroicons-arrow-path" class="animate-spin text-4xl text-primary" />
+      <div v-if="pending" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading recipe...</p>
       </div>
 
       <!-- 错误状态 -->
-      <UCard v-else-if="error">
-        <div class="text-center py-12">
-          <UIcon name="i-heroicons-exclamation-triangle" class="text-6xl text-red-500 mb-4" />
-          <h2 class="text-2xl font-bold text-gray-900 mb-2">加载失败</h2>
-          <p class="text-gray-600 mb-6">{{ error.statusMessage || '无法获取菜谱信息' }}</p>
-          <UButton to="/" label="返回首页" />
-        </div>
-      </UCard>
+      <div v-else-if="error" class="error-state">
+        <div class="error-icon">⚠️</div>
+        <h2>Failed to Load</h2>
+        <p>{{ error.statusMessage || 'Unable to retrieve recipe information' }}</p>
+        <NuxtLink to="/" class="btn-back-home">Return to Home</NuxtLink>
+      </div>
 
       <!-- 菜谱详情 -->
-      <div v-else-if="recipe" class="space-y-6">
+      <div v-else-if="recipe" class="recipe-details">
         <!-- 返回按钮 -->
-        <UButton
-          icon="i-heroicons-arrow-left"
-          color="gray"
-          variant="ghost"
-          to="/"
-          label="返回首页"
-        />
+        <NuxtLink to="/" class="back-link">
+          ← Back to Recipe Collection
+        </NuxtLink>
 
         <!-- 主要信息卡片 -->
-        <UCard>
-          <template #header>
-            <div class="space-y-4">
-              <h1 class="text-3xl font-bold text-gray-900">{{ recipe.title }}</h1>
-              <div class="flex flex-wrap gap-2">
-                <UBadge :label="recipe.category" color="primary" variant="soft" />
-                <UBadge :label="recipe.difficulty" :color="getDifficultyColor(recipe.difficulty)" variant="soft" />
-              </div>
+        <div class="recipe-card">
+          <!-- 标题和标签 -->
+          <div class="recipe-header">
+            <h1 class="recipe-title">{{ recipe.title }}</h1>
+            <div class="badges">
+              <span class="badge badge-primary">{{ recipe.category }}</span>
+              <span class="badge" :class="`badge-${getDifficultyColor(recipe.difficulty)}`">
+                {{ recipe.difficulty }}
+              </span>
             </div>
-          </template>
+          </div>
 
           <!-- 图片 -->
-          <div v-if="recipe.imageUrl" class="mb-6">
+          <div v-if="recipe.imageUrl" class="recipe-image">
             <img
               :src="recipe.imageUrl"
               :alt="recipe.title"
-              class="w-full h-64 object-cover rounded-lg"
               @error="onImageError"
             />
           </div>
 
           <!-- 描述 -->
-          <div class="mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 mb-3">简介</h2>
-            <p class="text-gray-700 leading-relaxed">{{ recipe.description }}</p>
+          <div class="recipe-section section-description">
+            <h2 class="section-title">
+              <span class="section-icon">📖</span>
+              Description
+            </h2>
+            <p class="description-text">{{ recipe.description }}</p>
           </div>
 
           <!-- 基本信息 -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
-            <div class="text-center">
-              <UIcon name="i-heroicons-clock" class="text-2xl text-gray-600 mb-1" />
-              <p class="text-sm text-gray-600">烹饪时间</p>
-              <p class="text-lg font-semibold">{{ recipe.cookingTime }} 分钟</p>
+          <div class="recipe-info-grid">
+            <div class="info-item">
+              <div class="info-icon">⏱️</div>
+              <p class="info-label">Cooking Time</p>
+              <p class="info-value">{{ recipe.cookingTime }} min</p>
             </div>
-            <div class="text-center">
-              <UIcon name="i-heroicons-user-group" class="text-2xl text-gray-600 mb-1" />
-              <p class="text-sm text-gray-600">份量</p>
-              <p class="text-lg font-semibold">{{ recipe.servings }} 人份</p>
+            <div class="info-item">
+              <div class="info-icon">👥</div>
+              <p class="info-label">Servings</p>
+              <p class="info-value">{{ recipe.servings }} servings</p>
             </div>
-            <div class="text-center">
-              <UIcon name="i-heroicons-user" class="text-2xl text-gray-600 mb-1" />
-              <p class="text-sm text-gray-600">作者</p>
-              <p class="text-lg font-semibold">{{ recipe.author }}</p>
+            <div class="info-item">
+              <div class="info-icon">👤</div>
+              <p class="info-label">Author</p>
+              <p class="info-value">{{ recipe.author }}</p>
             </div>
-            <div class="text-center">
-              <UIcon name="i-heroicons-calendar" class="text-2xl text-gray-600 mb-1" />
-              <p class="text-sm text-gray-600">创建日期</p>
-              <p class="text-lg font-semibold">{{ formatDate(recipe.createdAt) }}</p>
+            <div class="info-item">
+              <div class="info-icon">📅</div>
+              <p class="info-label">Created</p>
+              <p class="info-value">{{ formatDate(recipe.createdAt) }}</p>
             </div>
           </div>
 
           <!-- 配料列表 -->
-          <div class="mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <UIcon name="i-heroicons-shopping-cart" />
-              配料清单
+          <div class="recipe-section section-ingredients">
+            <h2 class="section-title">
+              <span class="section-icon">🛒</span>
+              Ingredients
             </h2>
-            <ul class="space-y-2">
+            <ul class="ingredients-list">
               <li
                 v-for="(ingredient, index) in recipe.ingredients"
                 :key="index"
-                class="flex items-start gap-2 p-3 bg-gray-50 rounded-lg"
+                class="ingredient-item"
               >
-                <UIcon name="i-heroicons-check-circle" class="text-green-500 mt-0.5 flex-shrink-0" />
-                <span class="text-gray-700">{{ ingredient }}</span>
+                <span class="ingredient-check">✓</span>
+                <span class="ingredient-text">{{ ingredient }}</span>
               </li>
             </ul>
           </div>
 
           <!-- 制作步骤 -->
-          <div class="mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <UIcon name="i-heroicons-book-open" />
-              制作步骤
+          <div class="recipe-section section-instructions">
+            <h2 class="section-title">
+              <span class="section-icon">📋</span>
+              Cooking Instructions
             </h2>
-            <div class="prose prose-gray max-w-none">
-              <pre class="whitespace-pre-wrap text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-lg font-sans">{{ recipe.instructions }}</pre>
+            <div class="instructions-content">
+              <pre class="instructions-text">{{ recipe.instructions }}</pre>
             </div>
           </div>
 
           <!-- 标签 -->
-          <div v-if="recipe.tags && recipe.tags.length > 0">
-            <h2 class="text-xl font-semibold text-gray-900 mb-3">标签</h2>
-            <div class="flex flex-wrap gap-2">
-              <UBadge
+          <div v-if="recipe.tags && recipe.tags.length > 0" class="recipe-section section-tags">
+            <h2 class="section-title">
+              <span class="section-icon">🏷️</span>
+              Tags
+            </h2>
+            <div class="tags-list">
+              <span
                 v-for="tag in recipe.tags"
                 :key="tag"
-                :label="tag"
-                color="gray"
-                variant="soft"
-              />
+                class="tag"
+              >
+                {{ tag }}
+              </span>
             </div>
           </div>
-        </UCard>
+        </div>
       </div>
     </div>
   </div>
@@ -173,3 +174,391 @@ useHead({
   ]
 })
 </script>
+
+<style scoped>
+.recipe-detail-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 50%, #fce7f3 100%);
+  padding: 2rem 1rem;
+}
+
+.recipe-detail-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Loading State */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-state p {
+  color: #6b7280;
+  font-size: 1.125rem;
+}
+
+/* Error State */
+.error-state {
+  background: white;
+  border-radius: 1rem;
+  padding: 3rem 2rem;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.error-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.error-state h2 {
+  font-size: 1.875rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.error-state p {
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+}
+
+.btn-back-home {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: #3b82f6;
+  color: white;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-back-home:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+}
+
+/* Recipe Details */
+.recipe-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  background: white;
+  color: #374151;
+  text-decoration: none;
+  border-radius: 0.75rem;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+  align-self: flex-start;
+}
+
+.back-link:hover {
+  background: #f9fafb;
+  transform: translateX(-4px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Recipe Card */
+.recipe-card {
+  background: white;
+  border-radius: 1.25rem;
+  padding: 2.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Header */
+.recipe-header {
+  margin-bottom: 2rem;
+}
+
+.recipe-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 1rem 0;
+  line-height: 1.2;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.badge {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.badge-primary {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-green {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-yellow {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-red {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Image */
+.recipe-image {
+  width: 100%;
+  height: 400px;
+  border-radius: 1rem;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.recipe-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sections */
+.recipe-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+}
+
+.section-description {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+}
+
+.section-ingredients {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+}
+
+.section-instructions {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+}
+
+.section-tags {
+  background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 1.25rem 0;
+}
+
+.section-icon {
+  font-size: 1.75rem;
+}
+
+/* Description */
+.description-text {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: #374151;
+  margin: 0;
+}
+
+/* Info Grid */
+.recipe-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.info-item {
+  text-align: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  border-radius: 1rem;
+  transition: transform 0.2s;
+}
+
+.info-item:hover {
+  transform: translateY(-4px);
+}
+
+.info-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.info-label {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0 0 0.25rem 0;
+}
+
+.info-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+/* Ingredients */
+.ingredients-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ingredient-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 0.75rem;
+  transition: transform 0.2s;
+}
+
+.ingredient-item:hover {
+  transform: translateX(4px);
+}
+
+.ingredient-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: #10b981;
+  color: white;
+  border-radius: 50%;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.ingredient-text {
+  font-size: 1rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+/* Instructions */
+.instructions-content {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+.instructions-text {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #374151;
+  margin: 0;
+}
+
+/* Tags */
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tag {
+  padding: 0.5rem 1rem;
+  background: white;
+  color: #6b7280;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.tag:hover {
+  background: #f3f4f6;
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .recipe-detail-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .recipe-card {
+    padding: 1.5rem;
+  }
+
+  .recipe-title {
+    font-size: 2rem;
+  }
+
+  .recipe-image {
+    height: 250px;
+  }
+
+  .recipe-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+  }
+
+  .info-item {
+    padding: 1rem;
+  }
+
+  .back-link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .recipe-info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>

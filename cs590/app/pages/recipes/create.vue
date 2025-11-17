@@ -1,104 +1,66 @@
 <template>
-  <div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8" style="background: linear-gradient(135deg, #ecfdf5 0%, #dbeafe 50%, #ffedd5 100%);">
-    <div class="max-w-5xl mx-auto">
+  <div class="recipe-create-container">
+    <div class="recipe-create-content">
       <!-- Page Header -->
-      <div class="mb-10 text-center">
-        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full mb-4 shadow-lg" style="background: linear-gradient(135deg, #4ade80 0%, #3b82f6 100%);">
-          <span class="text-4xl">👨‍🍳</span>
+      <div class="page-header">
+        <div class="header-icon">
+          <span>👨‍🍳</span>
         </div>
-        <h1 class="text-5xl font-bold text-gray-900 mb-3 tracking-tight">Create New Recipe</h1>
-        <p class="text-gray-600 text-xl">Share your culinary masterpiece with the world</p>
+        <h1>Create New Recipe</h1>
+        <p>Share your culinary masterpiece with the world</p>
       </div>
 
-      <UCard class="shadow-2xl border-2 border-gray-200 rounded-2xl overflow-hidden bg-white">
-        <template #header>
-          <div class="flex items-center justify-between border-b border-gray-100 pb-4">
-            <div class="flex items-center gap-3">
-              <span class="text-2xl">📝</span>
-              <h2 class="text-2xl font-bold text-gray-900">Recipe Details</h2>
-            </div>
-            <UButton
-              icon="i-heroicons-arrow-left"
-              color="gray"
-              variant="outline"
-              to="/"
-              label="Back"
-              size="lg"
-            />
+      <div class="recipe-card">
+        <div class="card-header">
+          <div class="header-left">
+            <span class="icon">📝</span>
+            <h2>Recipe Details</h2>
           </div>
-        </template>
+          <NuxtLink to="/" class="back-button">
+            ← Back
+          </NuxtLink>
+        </div>
 
-        <UForm
-          :state="formData"
-          :validate="validate"
-          @submit="onSubmit"
-          @error="onValidationError"
-          class="space-y-8 p-8"
-        >
+        <form @submit.prevent="handleSubmit" class="recipe-form">
           <!-- Basic Information Section -->
-          <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-8 border-2 border-green-100">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-              <span class="text-3xl">ℹ️</span>
+          <div class="form-section section-green">
+            <h3 class="section-title">
+              <span class="section-icon">ℹ️</span>
               <span>Basic Information</span>
             </h3>
             
-            <!-- 菜谱标题 -->
-            <UFormGroup
-              label="Recipe Title"
-              name="title"
-              required
-              class="mb-6"
-            >
-              <template #label>
-                <span class="text-lg font-semibold text-gray-700">Recipe Title *</span>
-              </template>
-              <UInput
+            <div class="form-group">
+              <label>Recipe Title *</label>
+              <input
                 v-model="formData.title"
+                type="text"
                 placeholder="e.g., Kung Pao Chicken"
-                size="xl"
-                icon="i-heroicons-pencil-square"
-                class="text-lg"
+                class="form-input"
               />
-            </UFormGroup>
+            </div>
 
-            <!-- 菜谱描述 -->
-            <UFormGroup
-              label="Description"
-              name="description"
-              required
-            >
-              <template #label>
-                <span class="text-lg font-semibold text-gray-700">Description *</span>
-              </template>
-              <UTextarea
+            <div class="form-group">
+              <label>Description *</label>
+              <textarea
                 v-model="formData.description"
                 placeholder="Brief introduction of this dish..."
-                :rows="4"
-                class="text-base"
-              />
-            </UFormGroup>
+                rows="4"
+                class="form-textarea"
+              ></textarea>
+            </div>
           </div>
 
           <!-- Classification Section -->
-          <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl p-8 border-2 border-blue-100">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-              <span class="text-3xl">🏷️</span>
+          <div class="form-section section-blue">
+            <h3 class="section-title">
+              <span class="section-icon">🏷️</span>
               <span>Classification</span>
             </h3>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <UFormGroup
-                label="Category"
-                name="category"
-                required
-              >
-                <template #label>
-                  <span class="text-lg font-semibold text-gray-700">Category *</span>
-                </template>
-                <select
-                  v-model="formData.category"
-                  class="w-full px-5 py-4 text-xl border-2 border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white transition-all"
-                >
+            <div class="form-row">
+              <div class="form-group">
+                <label>Category *</label>
+                <select v-model="formData.category" class="form-select">
                   <option value="" disabled>Please select</option>
                   <option value="Chinese">🥢 Chinese</option>
                   <option value="Western">🍴 Western</option>
@@ -108,213 +70,152 @@
                   <option value="Beverage">🥤 Beverage</option>
                   <option value="Other">🍽️ Other</option>
                 </select>
-              </UFormGroup>
+              </div>
 
-              <UFormGroup
-                label="Difficulty Level"
-                name="difficulty"
-              >
-                <template #label>
-                  <span class="text-lg font-semibold text-gray-700">Difficulty Level</span>
-                </template>
-                <select
-                  v-model="formData.difficulty"
-                  class="w-full px-5 py-4 text-xl border-2 border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white transition-all"
-                >
+              <div class="form-group">
+                <label>Difficulty Level</label>
+                <select v-model="formData.difficulty" class="form-select">
                   <option value="Easy">😊 Easy</option>
                   <option value="Medium">🤔 Medium</option>
                   <option value="Hard">😰 Hard</option>
                 </select>
-              </UFormGroup>
+              </div>
             </div>
           </div>
 
           <!-- Time and Servings Section -->
-          <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-8 border-2 border-orange-100">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-              <span class="text-3xl">⏱️</span>
+          <div class="form-section section-orange">
+            <h3 class="section-title">
+              <span class="section-icon">⏱️</span>
               <span>Time & Servings</span>
             </h3>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <UFormGroup
-                label="Cooking Time (minutes)"
-                name="cookingTime"
-                required
-              >
-                <template #label>
-                  <span class="text-lg font-semibold text-gray-700">Cooking Time (minutes) *</span>
-                </template>
-                <UInput
+            <div class="form-row">
+              <div class="form-group">
+                <label>Cooking Time (minutes) *</label>
+                <input
                   v-model.number="formData.cookingTime"
                   type="number"
                   placeholder="30"
                   min="1"
-                  size="xl"
-                  icon="i-heroicons-clock"
-                  class="text-lg"
+                  class="form-input"
                 />
-              </UFormGroup>
+              </div>
 
-              <UFormGroup
-                label="Servings"
-                name="servings"
-              >
-                <template #label>
-                  <span class="text-lg font-semibold text-gray-700">Servings</span>
-                </template>
-                <UInput
+              <div class="form-group">
+                <label>Servings</label>
+                <input
                   v-model.number="formData.servings"
                   type="number"
                   placeholder="2"
                   min="1"
-                  size="xl"
-                  icon="i-heroicons-user-group"
-                  class="text-lg"
+                  class="form-input"
                 />
-              </UFormGroup>
+              </div>
             </div>
           </div>
 
           <!-- Ingredients Section -->
-          <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-8 border-2 border-purple-100">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-              <span class="text-3xl">🥘</span>
+          <div class="form-section section-purple">
+            <h3 class="section-title">
+              <span class="section-icon">🥘</span>
               <span>Ingredients</span>
             </h3>
             
-            <UFormGroup
-              label="Ingredient List"
-              name="ingredients"
-              required
-            >
-              <template #label>
-                <span class="text-lg font-semibold text-gray-700">Ingredient List *</span>
-              </template>
-              <div class="space-y-4">
+            <div class="form-group">
+              <label>Ingredient List *</label>
+              <div class="ingredients-list">
                 <div
                   v-for="(ingredient, index) in formData.ingredients"
                   :key="index"
-                  class="flex gap-3"
+                  class="ingredient-item"
                 >
-                  <UInput
+                  <input
                     v-model="formData.ingredients[index]"
+                    type="text"
                     placeholder="e.g., Chicken breast 300g"
-                    class="flex-1 text-lg"
-                    size="xl"
+                    class="form-input"
                   />
-                  <UButton
-                    icon="i-heroicons-trash"
-                    color="red"
-                    variant="soft"
-                    size="xl"
+                  <button
+                    type="button"
                     @click="removeIngredient(index)"
                     :disabled="formData.ingredients.length === 1"
-                  />
+                    class="btn-remove"
+                  >
+                    🗑️
+                  </button>
                 </div>
-                <UButton
-                  icon="i-heroicons-plus"
-                  label="Add Ingredient"
-                  color="primary"
-                  variant="outline"
+                <button
+                  type="button"
                   @click="addIngredient"
-                  block
-                  size="xl"
-                  class="text-lg font-semibold"
-                />
+                  class="btn-add"
+                >
+                  ➕ Add Ingredient
+                </button>
               </div>
-            </UFormGroup>
+            </div>
           </div>
 
           <!-- Instructions Section -->
-          <div class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl p-8 border-2 border-yellow-100">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-              <span class="text-3xl">📋</span>
+          <div class="form-section section-yellow">
+            <h3 class="section-title">
+              <span class="section-icon">📋</span>
               <span>Cooking Instructions</span>
             </h3>
             
-            <UFormGroup
-              label="Step-by-step guide"
-              name="instructions"
-              required
-            >
-              <template #label>
-                <span class="text-lg font-semibold text-gray-700">Step-by-step guide *</span>
-              </template>
-              <UTextarea
+            <div class="form-group">
+              <label>Step-by-step guide *</label>
+              <textarea
                 v-model="formData.instructions"
                 placeholder="1. Prepare ingredients...&#10;2. Heat the pan...&#10;3. Cook for 10 minutes...&#10;4. Serve hot and enjoy!"
-                :rows="10"
-                size="xl"
-                class="text-base"
-              />
-            </UFormGroup>
+                rows="8"
+                class="form-textarea"
+              ></textarea>
+            </div>
           </div>
 
           <!-- Additional Details Section -->
-          <div class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-8 border-2 border-indigo-100">
-            <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-              <span class="text-3xl">🖼️</span>
+          <div class="form-section section-indigo">
+            <h3 class="section-title">
+              <span class="section-icon">🖼️</span>
               <span>Additional Details</span>
             </h3>
             
-            <!-- 图片链接 -->
-            <UFormGroup
-              label="Image URL (optional)"
-              name="imageUrl"
-              class="mb-6"
-            >
-              <template #label>
-                <span class="text-lg font-semibold text-gray-700">Image URL (optional)</span>
-              </template>
-              <UInput
+            <div class="form-group">
+              <label>Image URL (optional)</label>
+              <input
                 v-model="formData.imageUrl"
-                placeholder="https://example.com/image.jpg"
                 type="url"
-                size="xl"
-                icon="i-heroicons-photo"
-                class="text-lg"
+                placeholder="https://example.com/image.jpg"
+                class="form-input"
               />
-            </UFormGroup>
+            </div>
 
-            <!-- 标签 -->
-            <UFormGroup
-              label="Tags (optional, comma separated)"
-              name="tags"
-            >
-              <template #label>
-                <span class="text-lg font-semibold text-gray-700">Tags (optional, comma separated)</span>
-              </template>
-              <UInput
+            <div class="form-group">
+              <label>Tags (optional, comma separated)</label>
+              <input
                 v-model="tagsInput"
+                type="text"
                 placeholder="e.g., home-style, quick, dinner"
-                size="xl"
-                icon="i-heroicons-tag"
-                class="text-lg"
+                class="form-input"
               />
-            </UFormGroup>
+            </div>
           </div>
 
-          <!-- 提交按钮 -->
-          <div class="flex gap-3 pt-6">
-            <UButton
+          <!-- Submit Button -->
+          <div class="submit-section">
+            <button
               type="submit"
-              size="xl"
-              color="green"
-              :loading="isSubmitting"
               :disabled="isSubmitting"
-              block
-              class="shadow-2xl hover:shadow-3xl transition-all font-bold text-2xl py-6 rounded-xl"
+              class="btn-submit"
             >
-              <span class="flex items-center justify-center gap-3">
-                <span v-if="!isSubmitting" class="text-2xl">✨</span>
-                <span>{{ isSubmitting ? 'Creating Your Recipe...' : 'Create Recipe' }}</span>
-                <span v-if="!isSubmitting" class="text-2xl">🚀</span>
-              </span>
-            </UButton>
+              <span v-if="!isSubmitting">✨</span>
+              <span>{{ isSubmitting ? 'Creating Your Recipe...' : 'Create Recipe' }}</span>
+              <span v-if="!isSubmitting">🚀</span>
+            </button>
           </div>
-        </UForm>
-      </UCard>
+        </form>
+      </div>
     </div>
   </div>
 </template>
@@ -409,19 +310,16 @@ const validate = (state: any) => {
   return errors
 }
 
-// 验证错误处理
-const onValidationError = (errors: any) => {
-  console.error('❌ 表单验证失败:', errors)
-  toast.add({
-    title: 'Form Validation Failed',
-    description: 'Please check all required fields',
-    color: 'red',
-    icon: 'i-heroicons-x-circle'
-  })
-}
-
 // 提交表单
-const onSubmit = async () => {
+const handleSubmit = async () => {
+  // 验证表单
+  const errors = validate(formData.value)
+  if (errors.length > 0) {
+    const firstError = errors[0]
+    alert(`❌ Form Validation Failed\n\n${firstError.message}\n\nPlease fill in all required fields.`)
+    return
+  }
+
   console.log('🚀 提交函数被调用！')
   isSubmitting.value = true
 
@@ -497,3 +395,350 @@ const onSubmit = async () => {
   }
 }
 </script>
+
+<style scoped>
+.recipe-create-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #ecfdf5 0%, #dbeafe 50%, #ffedd5 100%);
+  padding: 2rem 1rem;
+}
+
+.recipe-create-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4ade80 0%, #3b82f6 100%);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 1rem;
+}
+
+.header-icon span {
+  font-size: 2.5rem;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.page-header p {
+  font-size: 1.125rem;
+  color: #6b7280;
+}
+
+.recipe-card {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-left .icon {
+  font-size: 1.5rem;
+}
+
+.header-left h2 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0;
+}
+
+.back-button {
+  padding: 0.5rem 1rem;
+  background: #f3f4f6;
+  color: #374151;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.back-button:hover {
+  background: #e5e7eb;
+}
+
+/* Form */
+.recipe-form {
+  padding: 2rem;
+}
+
+.form-section {
+  padding: 2rem;
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid;
+  transition: box-shadow 0.2s;
+}
+
+.form-section:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.section-green {
+  background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+}
+
+.section-blue {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #bfdbfe;
+}
+
+.section-orange {
+  background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+  border-color: #fdba74;
+}
+
+.section-purple {
+  background: linear-gradient(135deg, #faf5ff 0%, #e9d5ff 100%);
+  border-color: #d8b4fe;
+}
+
+.section-yellow {
+  background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+  border-color: #fde68a;
+}
+
+.section-indigo {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  border-color: #c7d2fe;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1f2937;
+  margin: 0 0 1.5rem 0;
+}
+
+.section-icon {
+  font-size: 1.75rem;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-group label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 2px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: white;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-input:hover,
+.form-textarea:hover,
+.form-select:hover {
+  border-color: #9ca3af;
+}
+
+.form-textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+/* Ingredients */
+.ingredients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ingredient-item {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-remove {
+  padding: 0.75rem 1rem;
+  background: #fee2e2;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 1.25rem;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.btn-remove:hover:not(:disabled) {
+  background: #fecaca;
+}
+
+.btn-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-add {
+  width: 100%;
+  padding: 0.75rem;
+  background: white;
+  border: 2px dashed #3b82f6;
+  border-radius: 0.5rem;
+  color: #3b82f6;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+
+.btn-add:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+/* Submit Button */
+.submit-section {
+  margin-top: 2rem;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 1.25rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-submit span {
+  font-size: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .recipe-create-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+  }
+
+  .page-header p {
+    font-size: 1rem;
+  }
+
+  .header-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .header-icon span {
+    font-size: 2rem;
+  }
+
+  .card-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .recipe-form {
+    padding: 1rem;
+  }
+
+  .form-section {
+    padding: 1.25rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .btn-submit {
+    font-size: 1.125rem;
+    padding: 1rem;
+  }
+}
+</style>
