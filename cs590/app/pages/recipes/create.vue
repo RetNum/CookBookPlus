@@ -553,6 +553,7 @@ const handleSubmit = async () => {
   margin-bottom: 1.5rem;
   border: 1px solid;
   transition: box-shadow 0.2s;
+  overflow: hidden;
 }
 
 .form-section:hover {
@@ -630,6 +631,7 @@ const handleSubmit = async () => {
   background: white;
   transition: all 0.2s;
   font-family: inherit;
+  box-sizing: border-box;
 }
 
 .form-input:focus,
@@ -654,7 +656,8 @@ const handleSubmit = async () => {
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
+  gap: 4rem;
+  max-width: 80%;
 }
 
 /* Ingredients */

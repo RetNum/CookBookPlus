@@ -176,7 +176,10 @@ const getDifficultyColor = (difficulty: string) => {
   const colorMap: Record<string, string> = {
     '简单': 'green',
     '中等': 'yellow',
-    '困难': 'red'
+    '困难': 'red',
+    'Easy': 'green',
+    'Medium': 'yellow',
+    'Hard': 'red'
   }
   return colorMap[difficulty] || 'gray'
 }

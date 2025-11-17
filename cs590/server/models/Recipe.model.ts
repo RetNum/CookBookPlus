@@ -38,13 +38,13 @@ const RecipeSchema = new mongoose.Schema({
   },
   difficulty: {
     type: String,
-    enum: ['简单', '中等', '困难'],
-    default: '中等'
+    enum: ['Easy', 'Medium', 'Hard', '简单', '中等', '困难'],
+    default: 'Medium'
   },
   category: {
     type: String,
     required: [true, '菜谱分类是必填项'],
-    enum: ['中餐', '西餐', '日料', '韩餐', '甜点', '饮品', '其他']
+    enum: ['Chinese', 'Western', 'Japanese', 'Korean', 'Dessert', 'Beverage', 'Other', '中餐', '西餐', '日料', '韩餐', '甜点', '饮品', '其他']
   },
   author: {
     type: String,
