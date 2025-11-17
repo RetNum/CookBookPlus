@@ -17,10 +17,20 @@
 
       <!-- 菜谱详情 -->
       <div v-else-if="recipe" class="recipe-details">
-        <!-- 返回按钮 -->
-        <NuxtLink to="/" class="back-link">
-          ← Back to Recipe Collection
-        </NuxtLink>
+        <!-- 返回按钮和操作按钮 -->
+        <div class="top-actions">
+          <NuxtLink to="/" class="back-link">
+            ← Back to Recipe Collection
+          </NuxtLink>
+          <div class="action-buttons">
+            <NuxtLink :to="`/recipes/edit/${recipeId}`" class="btn-edit">
+              ✏️ Edit
+            </NuxtLink>
+            <button @click="handleDelete" class="btn-delete">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
 
         <!-- 主要信息卡片 -->
         <div class="recipe-card">
@@ -130,12 +140,36 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const router = useRouter()
 const recipeId = route.params.id as string
 
 // 获取菜谱数据
 const { data, pending, error } = await useFetch(`/api/recipes/${recipeId}`)
 
 const recipe = computed(() => data.value?.data)
+
+// 删除菜谱
+const handleDelete = async () => {
+  if (!confirm('Are you sure you want to delete this recipe? This action cannot be undone.')) {
+    return
+  }
+
+  try {
+    const { error } = await useFetch(`/api/recipes/${recipeId}`, {
+      method: 'DELETE'
+    })
+
+    if (error.value) {
+      throw new Error(error.value.statusMessage || 'Delete failed')
+    }
+
+    alert('✅ Recipe deleted successfully!')
+    router.push('/')
+  } catch (err: any) {
+    console.error('❌ Delete recipe failed:', err)
+    alert(`❌ ${err.message || 'Failed to delete recipe'}`)
+  }
+}
 
 // 难度颜色映射
 const getDifficultyColor = (difficulty: string) => {
@@ -263,6 +297,57 @@ useHead({
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+.top-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn-edit,
+.btn-delete {
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-edit {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-edit:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+.btn-delete {
+  background: #ef4444;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
 }
 
 .back-link {
@@ -552,6 +637,21 @@ useHead({
 
   .back-link {
     width: 100%;
+    justify-content: center;
+  }
+
+  .top-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .action-buttons {
+    width: 100%;
+  }
+
+  .btn-edit,
+  .btn-delete {
+    flex: 1;
     justify-content: center;
   }
 }
