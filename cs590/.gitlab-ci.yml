@@ -9,7 +9,6 @@ default:
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
-  #tags: ["<GitLab Runner tag>"]
 
 prod:
   stage: prod
