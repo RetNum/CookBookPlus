@@ -10,14 +10,42 @@
               Recipe Collection
             </NuxtLink>
           </div>
-          
+
           <div class="flex items-center gap-4">
-            <UButton
-              to="/recipes/create"
-              color="primary"
-              icon="i-heroicons-plus"
-              label="Create Recipe"
-            />
+            <!-- 登录状态下显示用户信息和创建按钮 -->
+            <template v-if="loggedIn">
+              <UButton
+                to="/recipes/create"
+                color="primary"
+                icon="i-heroicons-plus"
+                label="Create Recipe"
+              />
+              <div class="flex items-center gap-2">
+                <img
+                  v-if="user?.avatar_url"
+                  :src="user.avatar_url"
+                  :alt="user.name"
+                  class="w-8 h-8 rounded-full"
+                />
+                <span class="text-sm text-gray-700">{{ user?.name }}</span>
+              </div>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-heroicons-arrow-right-on-rectangle"
+                label="Logout"
+                @click="logout"
+              />
+            </template>
+            <!-- 未登录显示登录按钮 -->
+            <template v-else>
+              <UButton
+                color="primary"
+                icon="i-heroicons-arrow-left-on-rectangle"
+                label="Login with GitLab"
+                @click="loginWithGitLab"
+              />
+            </template>
           </div>
         </div>
       </nav>
@@ -39,3 +67,19 @@
     </footer>
   </div>
 </template>
+
+<script setup lang="ts">
+// 使用 nuxt-auth-utils 提供的 composable
+const { loggedIn, user, clear } = useUserSession()
+
+// 登录 - 重定向到 GitLab OAuth
+function loginWithGitLab() {
+  navigateTo('/auth/gitlab', { external: true })
+}
+
+// 登出
+async function logout() {
+  await clear()
+  navigateTo('/')
+}
+</script>

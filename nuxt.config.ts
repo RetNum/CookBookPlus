@@ -10,7 +10,8 @@ export default defineNuxtConfig({
   serverDir: 'server/',
 
   modules: [
-    '@nuxt/ui'
+    '@nuxt/ui',
+    'nuxt-auth-utils'
   ],
 
   runtimeConfig: {
