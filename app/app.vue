@@ -27,7 +27,17 @@
                   :alt="user.name"
                   class="w-8 h-8 rounded-full"
                 />
-                <span class="text-sm text-gray-700">{{ user?.name }}</span>
+                <div class="flex flex-col">
+                  <span class="text-sm text-gray-700">{{ user?.name }}</span>
+                  <UBadge
+                    v-if="user?.role === 'admin'"
+                    color="error"
+                    size="xs"
+                    variant="soft"
+                  >
+                    Admin
+                  </UBadge>
+                </div>
               </div>
               <UButton
                 color="neutral"

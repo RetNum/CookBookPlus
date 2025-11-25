@@ -50,6 +50,11 @@ const RecipeSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  authorId: {
+    type: Number,
+    required: true,
+    index: true
+  },
   imageUrl: {
     type: String,
     default: ''

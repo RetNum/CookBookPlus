@@ -1,9 +1,13 @@
 import { connectDB } from '../../utils/db'
 import { Recipe } from '../../models/Recipe.model'
+import { requireAuth } from '../../utils/auth'
 import mongoose from 'mongoose'
 
 export default defineEventHandler(async (event) => {
   try {
+    // 要求用户登录
+    const user = await requireAuth(event)
+
     // 连接数据库
     await connectDB()
 
@@ -25,15 +29,26 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    // 删除菜谱
-    const deletedRecipe = await Recipe.findByIdAndDelete(id)
+    // 先查找食谱
+    const recipe = await Recipe.findById(id)
 
-    if (!deletedRecipe) {
+    if (!recipe) {
       throw createError({
         statusCode: 404,
         statusMessage: 'Recipe not found'
       })
     }
+
+    // 检查权限：只有管理员或食谱作者可以删除
+    if (user.role !== 'admin' && recipe.authorId !== user.id) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: 'You can only delete your own recipes'
+      })
+    }
+
+    // 删除菜谱
+    await Recipe.findByIdAndDelete(id)
 
     return {
       success: true,

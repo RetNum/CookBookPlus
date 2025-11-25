@@ -1,8 +1,12 @@
 import { connectDB } from '../utils/db'
 import { Recipe } from '../models/Recipe.model'
+import { requireAuth } from '../utils/auth'
 
 export default defineEventHandler(async (event) => {
   try {
+    // 要求用户登录才能创建食谱
+    const user = await requireAuth(event)
+
     // 连接数据库
     await connectDB()
 
@@ -27,11 +31,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    // TODO: 在实现认证后，从 session 中获取真实用户信息
-    // 目前使用临时作者名
-    const author = body.author || '匿名用户'
-
-    // 创建新菜谱
+    // 创建新菜谱（从 session 获取作者信息）
     const newRecipe = await Recipe.create({
       title,
       description,
@@ -41,7 +41,8 @@ export default defineEventHandler(async (event) => {
       servings: body.servings || 1,
       difficulty: body.difficulty || '中等',
       category,
-      author,
+      author: user.name || user.username,
+      authorId: user.id,
       imageUrl: body.imageUrl || '',
       tags: body.tags || []
     })

@@ -1,9 +1,13 @@
 import { connectDB } from '../../utils/db'
 import { Recipe } from '../../models/Recipe.model'
+import { requireAuth } from '../../utils/auth'
 import mongoose from 'mongoose'
 
 export default defineEventHandler(async (event) => {
   try {
+    // 要求用户登录
+    const user = await requireAuth(event)
+
     // 连接数据库
     await connectDB()
 
@@ -25,6 +29,24 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    // 先查找食谱
+    const recipe = await Recipe.findById(id)
+
+    if (!recipe) {
+      throw createError({
+        statusCode: 404,
+        statusMessage: 'Recipe not found'
+      })
+    }
+
+    // 检查权限：只有管理员或食谱作者可以编辑
+    if (user.role !== 'admin' && recipe.authorId !== user.id) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: 'You can only edit your own recipes'
+      })
+    }
+
     // 读取请求体
     const body = await readBody(event)
 
@@ -36,22 +58,16 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    // 更新菜谱
+    // 更新菜谱（不允许修改 authorId）
+    const { authorId: _, ...updateData } = body
     const updatedRecipe = await Recipe.findByIdAndUpdate(
       id,
       {
-        ...body,
+        ...updateData,
         updatedAt: new Date()
       },
       { new: true, runValidators: true }
     )
-
-    if (!updatedRecipe) {
-      throw createError({
-        statusCode: 404,
-        statusMessage: 'Recipe not found'
-      })
-    }
 
     return {
       success: true,
