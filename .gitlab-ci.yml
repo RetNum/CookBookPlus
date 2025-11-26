@@ -5,13 +5,11 @@ stages:
 
 default:
   image:
-    name: "werf/werf:latest"
+    name: "ghcr.io/werf/werf:2-stable"
     pull_policy: always
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
-   # 建议：如果是往当前项目的 Gitlab Registry 推送，推荐用系统自带变量，比硬编码用户名更安全
-   # 如果必须用个人账号，保持你原来的写法即可
-   - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
+   - werf cr login -u $CI_REGISTRY_USER -p $CI_JOB_TOKEN $CI_REGISTRY
 
 network-debug-test:
   stage: test
@@ -20,7 +18,7 @@ network-debug-test:
     pull_policy: always 
   before_script: [] 
   script:
-    - echo "开始测试网络..."
+    - echo "测试网络..."
     - cat /etc/resolv.conf
     - ping -c 3 8.8.8.8 || echo "Ping IP 失败"
     - nslookup google.com || echo "解析 google 失败"
