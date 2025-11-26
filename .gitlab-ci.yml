@@ -13,11 +13,11 @@ default:
    # 如果必须用个人账号，保持你原来的写法即可
    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
 
-# 这个 Job 现在可以正常运行了
 network-debug-test:
   stage: test
-  image: alpine:latest
-  # 覆盖全局的 before_script，因为这个测试不需要登录 werf，只需要 ping
+  image: 
+    name: alpine:latest
+    pull_policy: always 
   before_script: [] 
   script:
     - echo "开始测试网络..."
