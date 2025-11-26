@@ -6,34 +6,32 @@ stages:
 variables:
   WERF_NO_UPDATE_CHECK: "true"
   WERF_DISABLE_AUTO_HOST_CLEANUP: "true"
+  # 确保你在 GitLab CI/CD 变量设置里配置了 DOCKER_HUB_USER 和 DOCKER_HUB_TOKEN
 
 default:
   image:
     name: "ghcr.io/werf/werf:2-stable"
     pull_policy: always
   before_script:
-    # 1. 【绝杀】直接删除 Runner 上可能残留/损坏的 Docker 配置文件
-    # 这一步能解决 99% 的 "unauthorized" 幽灵报错
+    # 1. 清理环境
     - rm -rf ~/.docker/config.json || true
     - mkdir -p ~/.docker
-
-    # 2. 清除幽灵变量 (双重保险)
     - unset DOCKER_USERNAME DOCKER_PASSWORD DOCKER_REGISTRY DOCKER_AUTH_CONFIG || true
 
-    # 3. 加载环境
+    # 2. 【关键修改】先登录 Docker Hub (使用原生 docker 命令)
+    # werf 镜像自带 docker 命令，这里不需要任何额外安装
+    - echo "$DOCKER_HUB_TOKEN" | docker login -u "$DOCKER_HUB_USER" --password-stdin docker.io
+
+    # 3. 【关键修改】后登录 GitLab (使用原生 docker 命令)
+    - echo "$GITLAB_TOKEN" | docker login -u xuhongyi3325 --password-stdin registry.gitlab.com
+
+    # 4. 最后加载 werf 环境
     - source "$(werf ci-env gitlab --as-file)"
-
-    # 4. 【调整顺序】先登录 GitLab (因为这是你自己的库，一定没问题)
-    # 因为刚才删除了 config.json，这里会创建一个全新的、干净的文件
-    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
-
-    # 5. 后登录 Docker Hub
-    # 这样即使这一步失败，我们也能知道是 Docker Hub 账号的问题，而不是配置文件的问题
-    - werf cr login -u "$DOCKER_HUB_USER" -p "$DOCKER_HUB_TOKEN" docker.io
 
 prod:
   stage: prod
   script:
+    # 这里的 werf converge 会自动使用上面 docker login 生成的凭证，无缝衔接
     - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
   environment:
     name: prod
