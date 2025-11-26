@@ -7,22 +7,20 @@ variables:
   WERF_CI_ENV_DEF_FORCE_VERSION: "true"
 
 stages:
-  - test  
   - prod
   - cleanup
 
 default:
   image:
-    name: "werf/werf:2-stable"
+    name: "registry.werf.io/werf/werf:2-stable"
     pull_policy: always
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
 
 prod:
   stage: prod
-  before_script: []
   script:
-    - echo $GITLAB_TOKEN | docker login -u xuhongyi3325 --password-stdin registry.gitlab.com
+    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
     - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
   environment:
     name: prod
