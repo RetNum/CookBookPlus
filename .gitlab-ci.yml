@@ -10,6 +10,17 @@ default:
    - source "$(werf ci-env gitlab --as-file)"
    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
 
+# 在 .gitlab-ci.yml 中添加这个 job
+network-debug-test:
+  stage: test  # 确保这个 stage 存在，或者改成你现有的 stage 名字
+  image: alpine:latest
+  script:
+    - echo "开始测试网络..."
+    - cat /etc/resolv.conf
+    - ping -c 3 8.8.8.8       # 测试能不能通外网 IP
+    - nslookup google.com     # 测试 DNS 解析是否正常
+    - nslookup github.com
+    
 prod:
   stage: prod
   script:
