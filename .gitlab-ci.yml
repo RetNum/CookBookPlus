@@ -1,28 +1,27 @@
-variables:
-  # 1. 强制使用当前镜像里的 werf 版本，禁止它去联网下载旧版本
-  WERF_No_Self_Update: "true" 
-  WERF_UPDATE_CHANNEL: "2-stable"
-  
-  # 2. 有些老项目需要这个变量来忽略版本锁
-  WERF_CI_ENV_DEF_FORCE_VERSION: "true"
-
 stages:
-  - test  
+  - test
   - prod
   - cleanup
 
+variables:
+  # 禁止 werf 联网自我更新，防止它尝试连接已下线的旧服务器
+  WERF_NO_UPDATE_CHECK: "true"
+  WERF_DISABLE_AUTO_HOST_CLEANUP: "true"
+
 default:
   image:
-    name: "werf/werf:2-stable"
+    # 官方推荐的正确地址是 ghcr.io
+    name: "ghcr.io/werf/werf:2-stable"
+    # 这一行必须有，否则 Runner 会报 "invalid pull policy"
     pull_policy: always
   before_script:
-   - source "$(werf ci-env gitlab --as-file)"
+    - source "$(werf ci-env gitlab --as-file)"
+    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
 
+# 核心部署任务
 prod:
   stage: prod
-  before_script: []
   script:
-    - echo $GITLAB_TOKEN | docker login -u xuhongyi3325 --password-stdin registry.gitlab.com
     - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
   environment:
     name: prod
@@ -30,6 +29,7 @@ prod:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
       when: manual
 
+# 清理任务
 images:cleanup:
   stage: cleanup
   script:
