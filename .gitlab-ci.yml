@@ -26,7 +26,7 @@ network-debug-test:
 prod:
   stage: prod
   script:
-    - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
+    - werf converge --repo $CI_REGISTRY_IMAGE
   environment:
     name: prod
   rules:
