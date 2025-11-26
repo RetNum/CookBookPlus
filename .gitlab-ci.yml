@@ -16,7 +16,11 @@ default:
     pull_policy: always
   before_script:
     - source "$(werf ci-env gitlab --as-file)"
+    # 登录 GitLab Registry
     - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
+    # 【新增】登录 Docker Hub (解决 unauthorized 报错)
+    # 请确保你在 GitLab 设置里添加了这两个变量: DOCKER_HUB_USER 和 DOCKER_HUB_TOKEN
+    - werf cr login -u $DOCKER_HUB_USER -p $DOCKER_HUB_TOKEN docker.io
 
 # 核心部署任务
 prod:
