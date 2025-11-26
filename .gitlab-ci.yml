@@ -25,8 +25,9 @@ debug-variables:
 
 prod:
   stage: prod
+  before_script: []
   script:
-    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
+    - echo $GITLAB_TOKEN | docker login -u xuhongyi3325 --password-stdin registry.gitlab.com
     - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
   environment:
     name: prod
