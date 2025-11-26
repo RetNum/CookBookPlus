@@ -1,3 +1,11 @@
+variables:
+  # 1. 强制使用当前镜像里的 werf 版本，禁止它去联网下载旧版本
+  WERF_No_Self_Update: "true" 
+  WERF_UPDATE_CHANNEL: "2-stable"
+  
+  # 2. 有些老项目需要这个变量来忽略版本锁
+  WERF_CI_ENV_DEF_FORCE_VERSION: "true"
+
 stages:
   - test  
   - prod
@@ -5,23 +13,10 @@ stages:
 
 default:
   image:
-    name: "ghcr.io/werf/werf:2-stable"
+    name: "werf/werf:2-stable"
     pull_policy: always
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
-
-network-debug-test:
-  stage: test
-  image: 
-    name: alpine:latest
-    pull_policy: always 
-  before_script: [] 
-  script:
-    - echo "测试网络..."
-    - cat /etc/resolv.conf
-    - ping -c 3 8.8.8.8 || echo "Ping IP 失败"
-    - nslookup google.com || echo "解析 google 失败"
-    - nslookup registry.gitlab.com || echo "解析 GitLab Registry 失败"
 
 prod:
   stage: prod
