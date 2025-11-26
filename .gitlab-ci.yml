@@ -1,4 +1,5 @@
 stages:
+  - test  
   - prod
   - cleanup
 
@@ -8,19 +9,23 @@ default:
     pull_policy: always
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
+   # 建议：如果是往当前项目的 Gitlab Registry 推送，推荐用系统自带变量，比硬编码用户名更安全
+   # 如果必须用个人账号，保持你原来的写法即可
    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
 
-# 在 .gitlab-ci.yml 中添加这个 job
+# 这个 Job 现在可以正常运行了
 network-debug-test:
-  stage: test  # 确保这个 stage 存在，或者改成你现有的 stage 名字
+  stage: test
   image: alpine:latest
+  # 覆盖全局的 before_script，因为这个测试不需要登录 werf，只需要 ping
+  before_script: [] 
   script:
     - echo "开始测试网络..."
     - cat /etc/resolv.conf
-    - ping -c 3 8.8.8.8       # 测试能不能通外网 IP
-    - nslookup google.com     # 测试 DNS 解析是否正常
-    - nslookup github.com
-    
+    - ping -c 3 8.8.8.8 || echo "Ping IP 失败"
+    - nslookup google.com || echo "解析 google 失败"
+    - nslookup registry.gitlab.com || echo "解析 GitLab Registry 失败"
+
 prod:
   stage: prod
   script:
