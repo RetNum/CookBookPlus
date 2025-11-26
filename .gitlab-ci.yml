@@ -10,18 +10,18 @@ default:
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
 
-network-debug-test:
+debug-variables:
   stage: test
-  image: 
+  image:
     name: alpine:latest
-    pull_policy: always 
-  before_script: [] 
+    pull_policy: always
+  before_script: []
   script:
-    - echo "测试网络..."
-    - cat /etc/resolv.conf
-    - ping -c 3 8.8.8.8 || echo "Ping IP 失败"
-    - nslookup google.com || echo "解析 google 失败"
-    - nslookup registry.gitlab.com || echo "解析 GitLab Registry 失败"
+    - echo "=== Registry Variables ==="
+    - echo "CI_REGISTRY=$CI_REGISTRY"
+    - echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
+    - echo "CI_REGISTRY_USER=$CI_REGISTRY_USER"
+    - echo "CI_PROJECT_PATH=$CI_PROJECT_PATH"
 
 prod:
   stage: prod
