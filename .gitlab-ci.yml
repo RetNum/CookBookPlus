@@ -7,27 +7,6 @@ variables:
   WERF_NO_UPDATE_CHECK: "true"
   WERF_DISABLE_AUTO_HOST_CLEANUP: "true"
 
-# default:
-  image:
-    name: "ghcr.io/werf/werf:2-stable"
-    pull_policy: always
-  before_script:
-    # 这一步会让 Werf 变成“失忆”状态，不再尝试用错误的密码登录
-    - unset DOCKER_USERNAME DOCKER_PASSWORD DOCKER_REGISTRY DOCKER_AUTH_CONFIG || true
-    
-    # 2. 强行登出 (防止 Runner 机器上有残留的缓存文件)
-    - werf cr logout docker.io || true
-
-    # 3. 加载 Werf 环境
-    - source "$(werf ci-env gitlab --as-file)"
-    
-    # 4. 现在，用你自己注册的正确账号登录 Docker Hub
-    # (只有 unset 掉了旧变量，这一行才能生效)
-    - werf cr login -u "$DOCKER_HUB_USER" -p "$DOCKER_HUB_TOKEN" docker.io
-    
-    # 5. 最后登录 GitLab
-    - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
-
 default:
   image:
     name: "ghcr.io/werf/werf:2-stable"
