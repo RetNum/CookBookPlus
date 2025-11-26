@@ -20,8 +20,10 @@ default:
 
 prod:
   stage: prod
+  before_script: []
   script:
-    - werf converge --repo $CI_REGISTRY_IMAGE
+    - echo $GITLAB_TOKEN | docker login -u xuhongyi3325 --password-stdin registry.gitlab.com
+    - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
   environment:
     name: prod
   rules:
