@@ -8,7 +8,7 @@ default:
     pull_policy: always
   before_script:
    - source "$(werf ci-env gitlab --as-file)"
-   - werf cr login -u xuhongyi3325 -p $GITLAB_TOKEN registry.gitlab.com
+   - werf cr login -u $CI_REGISTRY_USER -p $CI_JOB_TOKEN $CI_REGISTRY
 
 prod:
   stage: prod
