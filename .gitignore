@@ -36,3 +36,7 @@ values.yaml
 make_base64_kube_config.sh
 
 Lecture 19.pdf
+
+# Playwright
+playwright-report/
+test-results/
