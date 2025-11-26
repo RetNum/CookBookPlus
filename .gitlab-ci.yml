@@ -18,16 +18,14 @@ default:
     - mkdir -p ~/.docker
     - unset DOCKER_USERNAME DOCKER_PASSWORD DOCKER_REGISTRY DOCKER_AUTH_CONFIG || true
 
-    # 2. 先登录 Docker Hub
+    # 2. 先登录 Docker Hub (保持现状，这步是好的)
     - werf cr login -u "$DOCKER_HUB_USER" -p "$DOCKER_HUB_TOKEN" docker.io
 
-    # 3. 再登录 GitLab (使用系统自动提供的内置变量，不要用你那个 GITLAB_TOKEN 了)
-    # $CI_REGISTRY_USER     -> 自动填充为：gitlab-ci-token 
-    # $CI_REGISTRY_PASSWORD -> 自动填充为：本次构建的临时授权码
-    # $CI_REGISTRY          -> 自动填充为：registry.gitlab.com
-    - echo "$CI_REGISTRY_PASSWORD" | werf cr login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    # 3. 再登录 GitLab (回归最原始的写法，稳准狠)
+    # 只要你完成了上面的“取消 Protected”操作，这就一定能成
+    - werf cr login -u xuhongyi3325 -p "$GITLAB_TOKEN" registry.gitlab.com
 
-    # 4. 加载环境
+    # 4. 加载 werf 环境
     - source "$(werf ci-env gitlab --as-file)"
 
 prod:
