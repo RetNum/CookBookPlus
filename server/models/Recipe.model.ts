@@ -79,4 +79,4 @@ RecipeSchema.pre('save', function(next) {
   next()
 })
 
-export const Recipe = mongoose.models.Recipe || mongoose.model('Recipe', RecipeSchema)
+export const Recipeeeeee = mongoose.models.Recipe || mongoose.model('Recipe', RecipeSchema)
