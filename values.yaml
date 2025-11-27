@@ -1,4 +1,13 @@
 gitlabUrl: https://coursework.cs.duke.edu
+
+env:
+  mongodbUri: ""
+  nuxtSessionPassword: ""
+  gitlabClientId: ""
+  gitlabClientSecret: ""
+  gitlabBaseUrl: ""
+  gitlabRedirectUrl: ""
+
 rbac:
   create: true
 runnerToken: "glrt-DrzIqe7CbnlURIq4J5ovN286MQpwOjF2d2UKdDozCnU6NXE5FA.01.1e1a15uvz"

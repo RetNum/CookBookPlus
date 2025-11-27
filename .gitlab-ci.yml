@@ -33,7 +33,15 @@ prod:
   stage: prod
   script:
     # 这里的 werf converge 会自动使用上面 docker login 生成的凭证，无缝衔接
-    - werf converge --repo registry.gitlab.com/xuhongyi3325/docker-cs590
+    # 使用 --set 将 GitLab CI/CD 变量注入到 Helm Chart 中，避免将敏感信息提交到代码仓库
+    - werf converge 
+      --repo registry.gitlab.com/xuhongyi3325/docker-cs590
+      --set "env.mongodbUri=$MONGODB_URI"
+      --set "env.nuxtSessionPassword=$NUXT_SESSION_PASSWORD"
+      --set "env.gitlabClientId=$NUXT_OAUTH_GITLAB_CLIENT_ID"
+      --set "env.gitlabClientSecret=$NUXT_OAUTH_GITLAB_CLIENT_SECRET"
+      --set "env.gitlabBaseUrl=$NUXT_OAUTH_GITLAB_BASE_URL"
+      --set "env.gitlabRedirectUrl=$NUXT_OAUTH_GITLAB_REDIRECT_URL"
   environment:
     name: prod
   rules:

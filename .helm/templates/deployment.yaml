@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: app
 spec:
+  replicas: 3
   selector:
     matchLabels:
       app: app
@@ -14,5 +15,18 @@ spec:
       containers:
       - name: app
         image: {{ .Values.werf.image.app }}
+        env:
+        - name: MONGODB_URI
+          value: {{ .Values.env.mongodbUri | quote }}
+        - name: NUXT_SESSION_PASSWORD
+          value: {{ .Values.env.nuxtSessionPassword | quote }}
+        - name: NUXT_OAUTH_GITLAB_CLIENT_ID
+          value: {{ .Values.env.gitlabClientId | quote }}
+        - name: NUXT_OAUTH_GITLAB_CLIENT_SECRET
+          value: {{ .Values.env.gitlabClientSecret | quote }}
+        - name: NUXT_OAUTH_GITLAB_BASE_URL
+          value: {{ .Values.env.gitlabBaseUrl | quote }}
+        - name: NUXT_OAUTH_GITLAB_REDIRECT_URL
+          value: {{ .Values.env.gitlabRedirectUrl | quote }}
         ports:
         - containerPort: 3000
