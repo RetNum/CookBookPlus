@@ -3,6 +3,11 @@ import { Recipe } from '../models/Recipe.model'
 import { requireAuth } from '../utils/auth'
 
 export default defineEventHandler(async (event) => {
+  const podName = process.env.HOSTNAME || 'unknown-pod'
+  const timestamp = new Date().toISOString()
+  
+  console.log(`[${podName}] [${timestamp}] POST /api/recipes - Request received`)
+  
   try {
     // 要求用户登录才能创建食谱
     const user = await requireAuth(event)
@@ -47,6 +52,8 @@ export default defineEventHandler(async (event) => {
       tags: body.tags || []
     })
 
+    console.log(`[${podName}] [${timestamp}] POST /api/recipes - Recipe created successfully: ${title} (ID: ${newRecipe._id})`)
+    
     return {
       success: true,
       message: '菜谱创建成功',

@@ -4,15 +4,18 @@ import { requireAuth } from '../../utils/auth'
 import mongoose from 'mongoose'
 
 export default defineEventHandler(async (event) => {
+  const podName = process.env.HOSTNAME || 'unknown-pod'
+  const timestamp = new Date().toISOString()
+  const id = getRouterParam(event, 'id')
+  
+  console.log(`[${podName}] [${timestamp}] DELETE /api/recipes/${id} - Request received`)
+  
   try {
     // 要求用户登录
     const user = await requireAuth(event)
 
     // 连接数据库
     await connectDB()
-
-    // 获取路由参数中的 ID
-    const id = getRouterParam(event, 'id')
 
     if (!id) {
       throw createError({
@@ -50,6 +53,8 @@ export default defineEventHandler(async (event) => {
     // 删除菜谱
     await Recipe.findByIdAndDelete(id)
 
+    console.log(`[${podName}] [${timestamp}] DELETE /api/recipes/${id} - Recipe deleted successfully`)
+    
     return {
       success: true,
       message: 'Recipe deleted successfully'

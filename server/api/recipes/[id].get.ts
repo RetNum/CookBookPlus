@@ -3,12 +3,15 @@ import { Recipe } from '../../models/Recipe.model'
 import mongoose from 'mongoose'
 
 export default defineEventHandler(async (event) => {
+  const podName = process.env.HOSTNAME || 'unknown-pod'
+  const timestamp = new Date().toISOString()
+  const id = getRouterParam(event, 'id')
+  
+  console.log(`[${podName}] [${timestamp}] GET /api/recipes/${id} - Request received`)
+  
   try {
     // 连接数据库
     await connectDB()
-
-    // 获取路由参数中的 ID
-    const id = getRouterParam(event, 'id')
 
     if (!id) {
       throw createError({
@@ -29,12 +32,14 @@ export default defineEventHandler(async (event) => {
     const recipe = await Recipe.findById(id)
 
     if (!recipe) {
+      console.log(`[${podName}] [${timestamp}] GET /api/recipes/${id} - Recipe not found`)
       throw createError({
         statusCode: 404,
         statusMessage: '未找到该菜谱'
       })
     }
 
+    console.log(`[${podName}] [${timestamp}] GET /api/recipes/${id} - Recipe found: ${recipe.title}`)
     return {
       success: true,
       data: recipe

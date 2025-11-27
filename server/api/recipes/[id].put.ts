@@ -4,15 +4,18 @@ import { requireAuth } from '../../utils/auth'
 import mongoose from 'mongoose'
 
 export default defineEventHandler(async (event) => {
+  const podName = process.env.HOSTNAME || 'unknown-pod'
+  const timestamp = new Date().toISOString()
+  const id = getRouterParam(event, 'id')
+  
+  console.log(`[${podName}] [${timestamp}] PUT /api/recipes/${id} - Request received`)
+  
   try {
     // 要求用户登录
     const user = await requireAuth(event)
 
     // 连接数据库
     await connectDB()
-
-    // 获取路由参数中的 ID
-    const id = getRouterParam(event, 'id')
 
     if (!id) {
       throw createError({
@@ -69,6 +72,8 @@ export default defineEventHandler(async (event) => {
       { new: true, runValidators: true }
     )
 
+    console.log(`[${podName}] [${timestamp}] PUT /api/recipes/${id} - Recipe updated successfully: ${body.title}`)
+    
     return {
       success: true,
       data: updatedRecipe,
