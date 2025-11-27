@@ -6,6 +6,7 @@ stages:
 variables:
   WERF_NO_UPDATE_CHECK: "true"
   WERF_DISABLE_AUTO_HOST_CLEANUP: "true"
+  WERF_SYNCHRONIZATION: "kubernetes://gitlab-ci"
   # 确保你在 GitLab CI/CD 变量设置里配置了 DOCKER_HUB_USER 和 DOCKER_HUB_TOKEN
 
 default:
