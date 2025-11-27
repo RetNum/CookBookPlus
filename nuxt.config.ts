@@ -21,6 +21,6 @@ export default defineNuxtConfig({
 
   // 开发服务器配置
   devServer: {
-    port: 3000
+    port: 8080
   }
 })

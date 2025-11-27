@@ -40,3 +40,4 @@ Lecture 19.pdf
 # Playwright
 playwright-report/
 test-results/
+server/api/seed.get.ts
