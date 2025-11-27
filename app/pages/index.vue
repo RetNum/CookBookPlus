@@ -2,7 +2,7 @@
   <div class="recipes-container">
     <!-- 页面标题和操作栏 -->
     <header class="page-header">
-      <h1>Recipe Collection</h1>
+      <h1>CookBook+</h1>
       <NuxtLink to="/recipes/create" class="btn-create">
         <span class="icon">+</span>
         Create New Recipe
