@@ -3,7 +3,7 @@ import { Recipe } from '../../models/Recipe.model'
 
 /**
  * GET /api/recipes
- * 获取所有菜谱列表
+ * Get all recipes
  */
 
 import { Recipe } from '../../models/Recipe.model'
@@ -15,41 +15,41 @@ export default defineEventHandler(async (event) => {
   
   try {
     console.log(`[${podName}] [${timestamp}] GET /api/recipes - Request received`)
-    console.log('🔍 开始获取菜谱列表...')
+    console.log('🔍 Starting to fetch recipes...')
     
-    // 1. 连接 MongoDB
+    // 1. Connect to MongoDB
     await connectDB()
-    console.log('✅ 数据库连接成功')
+    console.log('✅ Database connected successfully')
     
-    // 2. 从查询参数中获取分页、排序等信息
+    // 2. Get pagination and sort info from query
     const query = getQuery(event)
     const page = Number(query.page) || 1
     const limit = Number(query.limit) || 100
     const sort = query.sort as string || '-createdAt'
 
-    console.log(`📊 查询参数: page=${page}, limit=${limit}, sort=${sort}`)
+    console.log(`📊 Query params: page=${page}, limit=${limit}, sort=${sort}`)
 
-    // 3. 查询数据库
+    // 3. Query database
     const recipes = await Recipe.find()
       .sort(sort)
       .limit(limit)
       .skip((page - 1) * limit)
       .lean()
 
-    // 获取总数
+    // Get total count
     const total = await Recipe.countDocuments()
     
-    console.log(`✅ 查询成功，共找到 ${total} 个菜谱，本页 ${recipes.length} 个`)
+    console.log(`✅ Query successful, found ${total} recipes, ${recipes.length} on this page`)
     console.log(`[${podName}] [${timestamp}] GET /api/recipes - Returning ${recipes.length} recipes (total: ${total})`)
     
-    // 4. 转换字段格式以匹配前端期望
+    // 4. Format fields to match frontend expectations
     const formattedRecipes = recipes.map((recipe: any) => ({
       ...recipe,
-      image: recipe.imageUrl || recipe.image, // 支持两种字段名
-      difficulty: mapDifficulty(recipe.difficulty) // 转换难度值
+      image: recipe.imageUrl || recipe.image, // Support both field names
+      difficulty: mapDifficulty(recipe.difficulty) // Map difficulty values
     }))
     
-    // 5. 返回数据
+    // 5. Return data
     return {
       success: true,
       data: formattedRecipes,
@@ -62,17 +62,17 @@ export default defineEventHandler(async (event) => {
     }
 
   } catch (error) {
-    console.error('❌ 获取菜谱列表失败:', error)
+    console.error('❌ Failed to fetch recipes:', error)
     
-    // 返回错误响应
+    // Return error response
     throw createError({
       statusCode: error.statusCode || 500,
-      statusMessage: error.statusMessage || '获取菜谱列表时发生错误'
+      statusMessage: error.statusMessage || 'Error occurred while fetching recipes'
     })
   }
 })
 
-// 难度值映射：中文 → 英文
+// Difficulty mapping: Chinese -> English
 function mapDifficulty(difficulty: string): string {
   const map: Record<string, string> = {
     '简单': 'easy',

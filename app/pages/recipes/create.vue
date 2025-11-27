@@ -237,7 +237,7 @@
 const router = useRouter()
 const toast = useToast()
 
-// 表单数据
+// Form data
 const formData = ref({
   title: '',
   description: '',
@@ -256,24 +256,24 @@ const isSubmitting = ref(false)
 const imagePreview = ref('')
 const imageFileName = ref('')
 
-// 选项数据 - 转换为 USelect 需要的格式
+// Option data - format for USelect
 const categories = [
-  { label: '中餐', value: '中餐' },
-  { label: '西餐', value: '西餐' },
-  { label: '日料', value: '日料' },
-  { label: '韩餐', value: '韩餐' },
-  { label: '甜点', value: '甜点' },
-  { label: '饮品', value: '饮品' },
-  { label: '其他', value: '其他' }
+  { label: 'Chinese', value: 'Chinese' },
+  { label: 'Western', value: 'Western' },
+  { label: 'Japanese', value: 'Japanese' },
+  { label: 'Korean', value: 'Korean' },
+  { label: 'Dessert', value: 'Dessert' },
+  { label: 'Beverage', value: 'Beverage' },
+  { label: 'Other', value: 'Other' }
 ]
 
 const difficulties = [
-  { label: '简单', value: '简单' },
-  { label: '中等', value: '中等' },
-  { label: '困难', value: '困难' }
+  { label: 'Easy', value: 'Easy' },
+  { label: 'Medium', value: 'Medium' },
+  { label: 'Hard', value: 'Hard' }
 ]
 
-// 配料管理
+// Ingredient management
 const addIngredient = () => {
   formData.value.ingredients.push('')
 }
@@ -284,19 +284,19 @@ const removeIngredient = (index: number) => {
   }
 }
 
-// 图片上传处理
+// Image upload handling
 const handleImageUpload = (event: Event) => {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
   
   if (file) {
-    // 检查文件大小（限制为 5MB）
+    // Check file size (limit to 5MB)
     if (file.size > 5 * 1024 * 1024) {
       alert('Image size should be less than 5MB')
       return
     }
     
-    // 检查文件类型
+    // Check file type
     if (!file.type.startsWith('image/')) {
       alert('Please select an image file')
       return
@@ -304,7 +304,7 @@ const handleImageUpload = (event: Event) => {
     
     imageFileName.value = file.name
     
-    // 读取文件并转换为 base64
+    // Read file and convert to base64
     const reader = new FileReader()
     reader.onload = (e) => {
       const result = e.target?.result as string
@@ -319,14 +319,14 @@ const removeImage = () => {
   imagePreview.value = ''
   imageFileName.value = ''
   formData.value.imageUrl = ''
-  // 清空 input
+  // Clear input
   const input = document.getElementById('imageUpload') as HTMLInputElement
   if (input) input.value = ''
 }
 
-// 表单验证
+// Form validation
 const validate = (state: any) => {
-  console.log('🔍 开始表单验证，当前数据:', state)
+  console.log('🔍 Starting form validation, current data:', state)
   const errors = []
   
   if (!state.title?.trim()) {
@@ -355,9 +355,9 @@ const validate = (state: any) => {
   }
   
   if (errors.length > 0) {
-    console.log('❌ 验证错误:', errors)
+    console.log('❌ Validation errors:', errors)
     
-    // 显示弹窗提示第一个错误
+    // Show alert for the first error
     const firstError = errors[0]
     alert(`❌ Form Validation Failed\n\n${firstError.message}\n\nPlease fill in all required fields.`)
   }
@@ -365,9 +365,9 @@ const validate = (state: any) => {
   return errors
 }
 
-// 提交表单
+// Submit form
 const handleSubmit = async () => {
-  // 验证表单
+  // Validate form
   const errors = validate(formData.value)
   if (errors.length > 0) {
     const firstError = errors[0]
@@ -375,14 +375,14 @@ const handleSubmit = async () => {
     return
   }
 
-  console.log('🚀 提交函数被调用！')
+  console.log('🚀 Submit function called!')
   isSubmitting.value = true
 
   try {
-    // 过滤空的配料
+    // Filter empty ingredients
     const validIngredients = formData.value.ingredients.filter(i => i.trim())
     
-    // 处理标签
+    // Handle tags
     const tags = tagsInput.value
       ? tagsInput.value.split(',').map(tag => tag.trim()).filter(tag => tag)
       : []
@@ -393,31 +393,31 @@ const handleSubmit = async () => {
       tags
     }
 
-    console.log('📤 正在提交菜谱数据:', payload)
+    console.log('📤 Submitting recipe data:', payload)
 
     const { data, error } = await useFetch('/api/recipes', {
       method: 'POST',
       body: payload
     })
 
-    console.log('📥 API 响应:', { data: data.value, error: error.value })
+    console.log('📥 API response:', { data: data.value, error: error.value })
 
     if (error.value) {
-      console.error('❌ API 错误:', error.value)
-      throw new Error(error.value.statusMessage || error.value.message || '创建失败')
+      console.error('❌ API error:', error.value)
+      throw new Error(error.value.statusMessage || error.value.message || 'Creation failed')
     }
 
-    // 检查返回的数据结构
+    // Check returned data structure
     if (!data.value) {
-      throw new Error('服务器没有返回数据')
+      throw new Error('No data returned from server')
     }
 
     if (!data.value.success) {
-      throw new Error(data.value.message || '创建失败')
+      throw new Error(data.value.message || 'Creation failed')
     }
 
     if (!data.value.data || !data.value.data._id) {
-      console.error('❌ 返回数据缺少 _id:', data.value)
+      console.error('❌ Returned data missing _id:', data.value)
       throw new Error('Created successfully but cannot get recipe ID')
     }
 
@@ -428,17 +428,17 @@ const handleSubmit = async () => {
       icon: 'i-heroicons-check-circle'
     })
 
-    // 确保有 _id 才跳转到详情页
+    // Ensure _id exists before redirecting
     const recipeId = data.value.data._id
-    console.log('✅ 创建成功，跳转到详情页:', `/recipes/${recipeId}`)
+    console.log('✅ Created successfully, redirecting to:', `/recipes/${recipeId}`)
     
-    // 使用 setTimeout 确保 toast 显示
+    // Use setTimeout to ensure toast is displayed
     setTimeout(() => {
       router.push(`/recipes/${recipeId}`)
     }, 500)
     
   } catch (err: any) {
-    console.error('❌ 创建菜谱失败:', err)
+    console.error('❌ Failed to create recipe:', err)
     toast.add({
       title: 'Creation Failed',
       description: err.message || 'Please check the form and try again',

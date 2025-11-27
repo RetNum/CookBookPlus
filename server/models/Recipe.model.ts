@@ -3,48 +3,48 @@ import mongoose from 'mongoose'
 const RecipeSchema = new mongoose.Schema({
   title: {
     type: String,
-    required: [true, '菜谱标题是必填项'],
+    required: [true, 'Recipe title is required'],
     trim: true,
-    maxlength: [100, '标题不能超过100个字符']
+    maxlength: [100, 'Title cannot exceed 100 characters']
   },
   description: {
     type: String,
-    required: [true, '菜谱描述是必填项'],
+    required: [true, 'Recipe description is required'],
     trim: true,
-    maxlength: [500, '描述不能超过500个字符']
+    maxlength: [500, 'Description cannot exceed 500 characters']
   },
   ingredients: {
     type: [String],
-    required: [true, '配料列表是必填项'],
+    required: [true, 'Ingredients list is required'],
     validate: {
       validator: (v: string[]) => v && v.length > 0,
-      message: '至少需要添加一种配料'
+      message: 'At least one ingredient is required'
     }
   },
   instructions: {
     type: String,
-    required: [true, '制作步骤是必填项'],
+    required: [true, 'Instructions are required'],
     trim: true
   },
   cookingTime: {
     type: Number,
-    required: [true, '烹饪时间是必填项'],
-    min: [1, '烹饪时间至少为1分钟']
+    required: [true, 'Cooking time is required'],
+    min: [1, 'Cooking time must be at least 1 minute']
   },
   servings: {
     type: Number,
     default: 1,
-    min: [1, '份量至少为1人份']
+    min: [1, 'Servings must be at least 1']
   },
   difficulty: {
     type: String,
-    enum: ['Easy', 'Medium', 'Hard', '简单', '中等', '困难'],
+    enum: ['Easy', 'Medium', 'Hard'],
     default: 'Medium'
   },
   category: {
     type: String,
-    required: [true, '菜谱分类是必填项'],
-    enum: ['Chinese', 'Western', 'Japanese', 'Korean', 'Dessert', 'Beverage', 'Other', '中餐', '西餐', '日料', '韩餐', '甜点', '饮品', '其他']
+    required: [true, 'Category is required'],
+    enum: ['Chinese', 'Western', 'Japanese', 'Korean', 'Dessert', 'Beverage', 'Other']
   },
   author: {
     type: String,
@@ -73,7 +73,7 @@ const RecipeSchema = new mongoose.Schema({
   }
 })
 
-// 更新时自动更新 updatedAt
+// Automatically update updatedAt on save
 RecipeSchema.pre('save', function(next) {
   this.updatedAt = new Date()
   next()
